@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amshi Cafe | Premium QR Ordering</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            DEFAULT: '#C5A880',
+                            light: '#E5D5C0',
+                            dark: '#9A7D56',
+                        },
+                        dark: {
+                            bg: '#0B0C10',
+                            card: '#16191f',
+                            accent: '#1F232B'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0C10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C5A880;
+            border-radius: 3px;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-dark-bg text-gray-200 font-sans antialiased min-h-screen">
+
+    <!-- TOP HEADER -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-dark-bg/90 backdrop-blur-md border-b border-gold/10 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <!-- Double-click Logo to Secretly Unlock Admin Password Screen -->
+            <div class="flex items-center gap-3 select-none" ondblclick="promptAdminLogin()">
+                <span class="font-serif text-xl md:text-2xl font-bold tracking-widest text-gold cursor-pointer" title="Double click to login as admin">
+                    AMSHI CAFE
+                </span>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Table Number Badge (Customer QR Scan) -->
+                <div id="table-badge" class="hidden items-center gap-2 bg-gold/10 border border-gold/30 px-3 py-1 rounded-full text-xs font-semibold text-gold">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Table Number: <span id="table-number-val">-</span></span>
+                </div>
+                
+                <!-- Admin Lock Icon (Visible on Main Link, Hidden on Table QRs) -->
+                <button id="admin-lock-btn" onclick="promptAdminLogin()" class="hidden bg-dark-accent border border-gray-700 hover:border-gold p-2 rounded-lg text-gray-400 hover:text-gold transition-all duration-300" title="Admin Login">
+                    <i class="fa-solid fa-lock text-sm"></i>
+                </button>
+
+                <!-- Admin Action Button (Shown after login) -->
+                <button id="admin-panel-btn" onclick="toggleAdminView()" class="hidden bg-gold text-dark-bg font-bold px-3 py-1.5 rounded-lg text-xs tracking-wide transition-all duration-300 shadow-lg shadow-gold/10">
+                    <i class="fa-solid fa-screwdriver-wrench mr-1"></i> Admin Panel
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CUSTOMER VIEW -->
+    <div id="customer-view" class="pt-16 pb-24">
+        <!-- HERO SECTION (Luxurious Modern Cafe Interior Background) -->
+        <section class="relative min-h-[55vh] flex items-center justify-center bg-cover bg-center" style="background-image: linear-gradient(rgba(11, 12, 16, 0.8), rgba(11, 12, 16, 0.95)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&auto=format&fit=crop&q=80');">
+            <div class="absolute inset-0 bg-gradient-to-t from-dark-bg via-transparent to-transparent"></div>
+            <div class="relative z-10 text-center px-4 max-w-3xl mx-auto space-y-6">
+                <span class="text-gold uppercase tracking-widest font-semibold text-sm block">A Premium Culinary Space</span>
+                <h1 class="font-serif text-5xl md:text-7xl text-white font-bold leading-tight">
+                    Savor Absolute <span class="italic text-gold">Flavor</span>
+                </h1>
+                <p class="text-gray-400 text-sm md:text-base max-w-xl mx-auto">
+                    Select your favorites, customize your basket, and send your table order directly to our kitchen on WhatsApp.
+                </p>
+                <div class="pt-2">
+                    <a href="#menu-section" class="bg-gradient-to-r from-gold to-gold-dark text-dark-bg font-bold px-8 py-3.5 rounded-full shadow-lg shadow-gold/20 hover:scale-105 transition-all duration-300 inline-block text-sm uppercase tracking-wider">
+                        Explore Our Menu
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- MENU AND FILTERING -->
+        <main id="menu-section" class="max-w-7xl mx-auto px-4 py-12 space-y-8">
+            <!-- Search bar -->
+            <div class="relative max-w-xl mx-auto">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+                    <i class="fa-solid fa-magnifying-glass text-gold/80"></i>
+                </div>
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="Search pizza, burger, biryani, or dessert..." 
+                    class="w-full bg-dark-card border border-gold/10 hover:border-gold/30 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold text-white rounded-2xl py-3.5 pl-12 pr-4 transition-all duration-300 placeholder-gray-500 text-sm"
+                    oninput="filterProducts()"
+                >
+            </div>
+
+            <!-- Scrollable Categories -->
+            <div class="flex items-center gap-3 overflow-x-auto py-2 hide-scrollbar scroll-smooth">
+                <button onclick="selectCategory('All')" class="category-tab active flex-shrink-0 bg-gold text-dark-bg font-semibold px-5 py-2 rounded-full text-xs tracking-wider uppercase transition-all duration-300 shadow-md">
+                    All Items
+                </button>
+                <div id="category-tabs" class="flex items-center gap-3"></div>
+            </div>
+
+            <!-- Menu Cards Grid -->
+            <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            
+            <div id="empty-search" class="hidden text-center py-16 space-y-4">
+                <i class="fa-regular fa-face-frown text-gold text-5xl"></i>
+                <h3 class="text-xl font-medium text-white">No dishes matched your search</h3>
+            </div>
+        </main>
+    </div>
+
+    <!-- MAIN ADMIN PANEL (HIDDEN FROM CUSTOMERS) -->
+    <div id="admin-view" class="hidden pt-24 pb-24 max-w-7xl mx-auto px-4">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-gold/20 pb-6 mb-8 gap-4">
+            <div>
+                <span class="text-xs text-gold font-bold uppercase tracking-widest flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> 
+                    <span>100% Serverless Stable System</span>
+                </span>
+                <h1 class="font-serif text-3xl md:text-4xl text-white font-bold mt-1">Amshi Cafe Admin</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="openProductModal()" class="bg-gold hover:bg-gold-dark text-dark-bg font-bold px-4 py-2.5 rounded-lg text-sm transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Add New Dish
+                </button>
+                <button onclick="adminLogout()" class="bg-red-950/40 border border-red-500/30 hover:bg-red-500 hover:text-white text-red-400 px-4 py-2.5 rounded-lg text-sm transition-all">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+                <button onclick="toggleAdminView()" class="bg-dark-accent border border-gray-700 hover:border-gold text-gray-300 hover:text-gold px-4 py-2.5 rounded-lg text-sm transition-all">
+                    Exit Panel
+                </button>
+            </div>
+        </div>
+
+        <div class="flex border-b border-gray-800 mb-8">
+            <button onclick="switchAdminTab('menu')" id="btn-admin-menu" class="admin-tab active border-b-2 border-gold text-gold font-semibold px-6 py-3 text-sm tracking-wide">
+                Menu Management
+            </button>
+            <button onclick="switchAdminTab('qr')" id="btn-admin-qr" class="admin-tab border-b-2 border-transparent text-gray-400 hover:text-white px-6 py-3 text-sm tracking-wide transition-all">
+                Table QR Codes
+            </button>
+        </div>
+
+        <!-- Admin: Menu Management -->
+        <div id="admin-menu-tab" class="space-y-6">
+            <div class="overflow-x-auto bg-dark-card rounded-2xl border border-gold/10 shadow-xl">
+                <table class="w-full text-left border-collapse min-w-[700px]">
+                    <thead>
+                        <tr class="border-b border-gold/10 bg-dark-accent text-gold text-xs uppercase tracking-wider">
+                            <th class="p-4">Dish Details</th>
+                            <th class="p-4">Category</th>
+                            <th class="p-4">Dietary Type</th>
+                            <th class="p-4 text-right">Price</th>
+                            <th class="p-4 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-table-body" class="divide-y divide-gray-800 text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Admin: Table QRs -->
+        <div id="admin-qr-tab" class="hidden space-y-6">
+            <div class="bg-dark-accent border border-gold/10 p-5 rounded-2xl">
+                <h3 class="font-serif text-lg text-gold mb-2"><i class="fa-solid fa-circle-info mr-2"></i>Table QR System</h3>
+                <p class="text-sm text-gray-400">
+                    Aap jab bhi koi dish add ya edit karenge, to dynamic link automatic QR code ke andar save ho jayega. Customers ke scan karne par automatic naya dish aur price unke phone par load ho jayega [1].
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="qr-codes-grid"></div>
+        </div>
+    </div>
+
+    <!-- FLOATING CART BAR -->
+    <div id="floating-cart" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-gradient-to-r from-gold to-gold-dark text-dark-bg p-4 rounded-2xl shadow-2xl flex items-center justify-between transform scale-0 transition-all duration-300">
+        <div class="flex items-center gap-3">
+            <div class="bg-dark-bg text-gold w-10 h-10 rounded-xl flex items-center justify-center relative shadow-md">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <span id="cart-badge-count" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+            </div>
+            <div>
+                <p class="text-xs uppercase tracking-wider font-semibold text-dark-bg/80">Your Basket</p>
+                <p class="font-bold text-lg leading-none" id="cart-float-total">₹0</p>
+            </div>
+        </div>
+        <button onclick="toggleCartDrawer(true)" class="bg-dark-bg hover:bg-dark-accent text-white font-bold text-xs uppercase tracking-widest px-5 py-3 rounded-xl transition-all">
+            View Order <i class="fa-solid fa-chevron-right ml-1 text-gold"></i>
+        </button>
+    </div>
+
+    <!-- CART SIDE DRAWER -->
+    <div id="cart-drawer-overlay" class="fixed inset-0 bg-dark-bg/80 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-all duration-300" onclick="toggleCartDrawer(false)"></div>
+    <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-dark-card border-l border-gold/15 z-50 transform translate-x-full transition-all duration-300 flex flex-col shadow-2xl">
+        <div class="p-5 border-b border-gold/10 flex items-center justify-between bg-dark-accent">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-utensils text-gold text-xl"></i>
+                <h3 class="font-serif text-xl font-bold text-white">Your Order</h3>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="text-gray-400 hover:text-white text-lg p-2 rounded-lg transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="flex-grow overflow-y-auto p-5 space-y-4" id="cart-items-container"></div>
+
+        <div class="p-5 border-t border-gold/10 bg-dark-accent space-y-4">
+            <div class="space-y-2">
+                <div class="flex justify-between text-xs text-gray-400">
+                    <span>Base Amount</span>
+                    <span id="cart-base-total">₹0</span>
+                </div>
+                <div class="flex justify-between font-bold text-white text-lg">
+                    <span>Order Total</span>
+                    <span id="cart-grand-total" class="text-gold">₹0</span>
+                </div>
+            </div>
+
+            <button onclick="sendOrderViaWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-3 text-sm tracking-wider uppercase">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Send Order on WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-24 right-4 z-50 bg-gold border border-gold-dark text-dark-bg px-4 py-3 rounded-xl shadow-lg font-semibold flex items-center gap-2 transform translate-y-12 opacity-0 pointer-events-none transition-all duration-300">
+        <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+        <span id="toast-msg">Item added to basket</span>
+    </div>
+
+    <!-- PRODUCT MODAL -->
+    <div id="product-modal-overlay" class="fixed inset-0 bg-dark-bg/80 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-all duration-300 flex items-center justify-center p-4">
+        <div id="product-modal" class="bg-dark-card border border-gold/20 w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl transform scale-95 transition-all duration-300">
+            <div class="p-5 border-b border-gold/10 flex items-center justify-between bg-dark-accent">
+                <h3 id="modal-title" class="font-serif text-lg text-gold font-bold">Add Gourmet Dish</h3>
+                <button onclick="closeProductModal()" class="text-gray-400 hover:text-white p-2">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <form id="product-form" onsubmit="handleProductFormSubmit(event)" class="p-5 space-y-4">
+                <input type="hidden" id="form-product-id">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs text-gold uppercase tracking-wider font-semibold">Dish Name</label>
+                        <input type="text" id="form-product-name" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs text-gold uppercase tracking-wider font-semibold">Category</label>
+                        <select id="form-product-category" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white">
+                            <option value="Starters">Starters</option>
+                            <option value="Indian Main Course">Indian Main Course</option>
+                            <option value="Biryani">Biryani</option>
+                            <option value="Pizza">Pizza</option>
+                            <option value="Burgers">Burgers</option>
+                            <option value="Momos">Momos</option>
+                            <option value="Noodles">Noodles</option>
+                            <option value="Fried Rice">Fried Rice</option>
+                            <option value="Sandwich">Sandwich</option>
+                            <option value="Desserts">Desserts</option>
+                            <option value="Drinks">Drinks</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs text-gold uppercase tracking-wider font-semibold">Price (₹)</label>
+                        <input type="number" id="form-product-price" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs text-gold uppercase tracking-wider font-semibold">Dietary Type</label>
+                        <select id="form-product-type" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white">
+                            <option value="veg">Veg</option>
+                            <option value="non-veg">Non-Veg</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs text-gold uppercase tracking-wider font-semibold">Image URL</label>
+                    <input type="url" id="form-product-img" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs text-gold uppercase tracking-wider font-semibold">Description</label>
+                    <textarea id="form-product-desc" rows="3" required class="w-full bg-dark-accent border border-gray-700 focus:border-gold focus:outline-none rounded-lg p-2.5 text-sm text-white"></textarea>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-3 border-t border-gray-800">
+                    <button type="button" onclick="closeProductModal()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2 rounded-lg text-sm transition-all">Cancel</button>
+                    <button type="submit" class="bg-gold text-dark-bg font-bold px-5 py-2 rounded-lg text-sm hover:bg-gold-dark transition-all">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT SECTION -->
+    <script>
+        // High-Quality Food Photography Curated Images (Ultra Realistic)
+        const DEFAULT_PRODUCTS = [
+            { id: '1', name: 'Veg Spring Roll', category: 'Starters', price: 120, type: 'veg', desc: 'Crispy fried rolls filled with fresh savory mixed vegetables.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80' },
+            { id: '2', name: 'Paneer Tikka', category: 'Starters', price: 180, type: 'veg', desc: 'Marinated paneer chunks grilled to perfection in a traditional tandoor clay oven.', img: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600&auto=format&fit=crop&q=80' },
+            { id: '3', name: 'Butter Chicken', category: 'Indian Main Course', price: 320, type: 'non-veg', desc: 'Tender tandoori chicken simmered in a rich, buttery, spiced tomato gravy.', img: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&auto=format&fit=crop&q=80' },
+            { id: '4', name: 'Dal Makhani', category: 'Indian Main Course', price: 180, type: 'veg', desc: 'Creamy black lentils slow-cooked overnight with fresh white butter and thick cream.', img: 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=600&auto=format&fit=crop&q=80' },
+            { id: '5', name: 'Chicken Biryani', category: 'Biryani', price: 250, type: 'non-veg', desc: 'Aromatic royal basmati rice layered with juicy marinated chicken, pure saffron, and mint.', img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&auto=format&fit=crop&q=80' },
+            { id: '6', name: 'Veg Biryani', category: 'Biryani', price: 150, type: 'veg', desc: 'Aromatic long-grain basmati rice cooked with fresh seasonal vegetables and local spices.', img: 'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=600&auto=format&fit=crop&q=80' },
+            { id: '7', name: 'Margherita Pizza', category: 'Pizza', price: 199, type: 'veg', desc: 'Classic hand-tossed sourdough crust topped with premium tomato marinara and fresh mozzarella.', img: 'https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=600&auto=format&fit=crop&q=80' },
+            { id: '8', name: 'Pepperoni Pizza', category: 'Pizza', price: 450, type: 'non-veg', desc: 'Woodfired pizza loaded with spicy pepperoni slices and bubbling hot mozzarella cheese.', img: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=600&auto=format&fit=crop&q=80' },
+            { id: '9', name: 'Veg Burger', category: 'Burgers', price: 99, type: 'veg', desc: 'Crispy artisanal vegetable patty served in soft toasted sesame buns with lettuce and luxury mayo.', img: 'https://images.unsplash.com/photo-1508737027454-e6454ef45afd?w=600&auto=format&fit=crop&q=80' },
+            { id: '10', name: 'Chicken Burger', category: 'Burgers', price: 179, type: 'non-veg', desc: 'Golden-fried crunch chicken breast filet served with crisp iceberg lettuce and special spread.', img: 'https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?w=600&auto=format&fit=crop&q=80' },
+            { id: '11', name: 'Veg Momos', category: 'Momos', price: 90, type: 'veg', desc: 'Delicate steamed dumplings stuffed with freshly minced garden veggies, served with spicy garlic chutney.', img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600&auto=format&fit=crop&q=80' },
+            { id: '12', name: 'Chicken Momos', category: 'Momos', price: 150, type: 'non-veg', desc: 'Freshly steamed soft dumplings packed with juicy seasoned minced chicken meat.', img: 'https://images.unsplash.com/photo-1625220194771-7ebedd0b4a27?w=600&auto=format&fit=crop&q=80' },
+            { id: '13', name: 'Veg Noodles', category: 'Noodles', price: 120, type: 'veg', desc: 'Authentic wok-tossed hakka style noodles with sliced capsicum, cabbage, and light soy seasoning.', img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600&auto=format&fit=crop&q=80' },
+            { id: '14', name: 'Veg Fried Rice', category: 'Fried Rice', price: 130, type: 'veg', desc: 'Premium basmati rice stir-fried in a hot sizzling wok with garlic, spring onions, and carrots.', img: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&auto=format&fit=crop&q=80' },
+            { id: '15', name: 'Veg Sandwich', category: 'Sandwich', price: 90, type: 'veg', desc: 'Crispy double-decker grilled club sandwich layered with fresh garden vegetables and coriander chutney.', img: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&auto=format&fit=crop&q=80' },
+            { id: '16', name: 'Gulab Jamun', category: 'Desserts', price: 60, type: 'veg', desc: 'Warm milk-solid round dumplings dipped deeply in a sweet rose-water and saffron sugar syrup.', img: 'https://images.unsplash.com/photo-1587314168485-3236d6710814?w=600&auto=format&fit=crop&q=80' },
+            { id: '17', name: 'Chocolate Sundae', category: 'Desserts', price: 150, type: 'veg', desc: 'Rich multi-scoop sundae layered with thick fudge chocolate sauce, whipped cream, and cherries.', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&auto=format&fit=crop&q=80' },
+            { id: '18', name: 'Cold Coffee', category: 'Drinks', price: 120, type: 'veg', desc: 'Blended espresso shake served chilled with a premium scoop of vanilla cream and cocoa powder.', img: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=600&auto=format&fit=crop&q=80' },
+            { id: '19', name: 'Oreo Shake', category: 'Drinks', price: 180, type: 'veg', desc: 'Rich, thick dairy milkshake blended heavily with whole cookies and whipped sweet cream toppings.', img: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&auto=format&fit=crop&q=80' }
+        ];
+
+        let products = [];
+        let cart = [];
+        let selectedCategory = 'All';
+        let currentTable = null;
+        let isAdminView = false;
+        let currentAdminTab = 'menu';
+
+        // Base64 URL Delta compression - Safe and 100% stable
+        function encodeDelta(deltaObj) {
+            try {
+                const str = JSON.stringify(deltaObj);
+                return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+                    return String.fromCharCode('0x' + p1);
+                }));
+            } catch (e) {
+                console.error("Base64 encoding failure:", e);
+                return "";
+            }
+        }
+
+        function decodeDelta(base64Str) {
+            try {
+                const str = decodeURIComponent(atob(base64Str).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(str);
+            } catch (e) {
+                console.error("Base64 decoding failure:", e);
+                return null;
+            }
+        }
+
+        window.onload = function() {
+            try {
+                detectTableAndMergeMenu();
+                renderCategoryTabs();
+                renderCustomerProducts();
+                updateCartUI();
+                generateQrCodes();
+            } catch (e) {
+                console.error("Critical rendering stopped:", e);
+            }
+        };
+
+        // Reads table number and applies URL-embedded modifications safely
+        function detectTableAndMergeMenu() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                let table = urlParams.get('table');
+                let deltaStr = urlParams.get('delta');
+
+                // 1. Set Table ID safely with null protection
+                const badge = document.getElementById('table-badge');
+                const badgeVal = document.getElementById('table-number-val');
+                const lockBtn = document.getElementById('admin-lock-btn');
+
+                if (table && parseInt(table) >= 1 && parseInt(table) <= 10) {
+                    currentTable = parseInt(table);
+                    localStorage.setItem('amshi_cafe_table', currentTable);
+                    
+                    if (badge && badgeVal) {
+                        badge.classList.remove('hidden');
+                        badge.classList.add('flex');
+                        badgeVal.innerText = currentTable;
+                    }
+                    if (lockBtn) lockBtn.classList.add('hidden');
+                } else {
+                    localStorage.removeItem('amshi_cafe_table');
+                    currentTable = null;
+                    if (badge) badge.classList.add('hidden');
+                    if (lockBtn) lockBtn.classList.remove('hidden');
+                }
+
+                // 2. Load Default Products safely
+                let activeProducts = [...DEFAULT_PRODUCTS];
+
+                // 3. Process URL-embedded edits / additions on customer's device
+                if (deltaStr) {
+                    const delta = decodeDelta(deltaStr);
+                    if (delta) {
+                        // Apply deletions safely
+                        if (Array.isArray(delta.d)) {
+                            activeProducts = activeProducts.filter(p => p && !delta.d.includes(String(p.id)));
+                        }
+                        // Apply modified item properties safely
+                        if (Array.isArray(delta.m)) {
+                            delta.m.forEach(mod => {
+                                const match = activeProducts.find(p => p && String(p.id) === String(mod.id));
+                                if (match) {
+                                    Object.assign(match, mod);
+                                }
+                            });
+                        }
+                        // Apply brand new custom dishes safely
+                        if (Array.isArray(delta.a)) {
+                            activeProducts = [...delta.a, ...activeProducts];
+                        }
+                        // Save merged database to local memory
+                        localStorage.setItem('amshi_cafe_products', JSON.stringify(activeProducts));
+                    }
+                } else {
+                    // If direct link (No dynamic URL parameters), try loading last known state safely
+                    const saved = localStorage.getItem('amshi_cafe_products');
+                    if (saved && saved !== "undefined" && saved !== "null") {
+                        try {
+                            activeProducts = JSON.parse(saved);
+                        } catch (e) {
+                            activeProducts = [...DEFAULT_PRODUCTS];
+                        }
+                    }
+                }
+
+                // Clean nulls/undefined from product list safely
+                products = activeProducts.filter(p => p !== null && p !== undefined);
+            } catch (err) {
+                console.error("Initialization process caught error:", err);
+                products = [...DEFAULT_PRODUCTS];
+            }
+        }
+
+        // Compiles the difference between current active menu and DEFAULT_PRODUCTS [1]
+        function compileMenuDelta() {
+            try {
+                const added = products.filter(p => p && !DEFAULT_PRODUCTS.some(dp => String(dp.id) === String(p.id)));
+                const modified = products.filter(p => {
+                    if (!p) return false;
+                    const dp = DEFAULT_PRODUCTS.find(dep => String(dep.id) === String(p.id));
+                    if (!dp) return false;
+                    return dp.price !== p.price || dp.name !== p.name || dp.type !== p.type || dp.img !== p.img || dp.desc !== p.desc;
+                });
+                const deletedIds = DEFAULT_PRODUCTS.filter(dp => dp && !products.some(p => p && String(p.id) === String(dp.id))).map(dp => String(dp.id));
+
+                return {
+                    a: added,      // Added items
+                    m: modified,   // Modified items
+                    d: deletedIds  // Deleted IDs
+                };
+            } catch (err) {
+                console.error("Delta compilation error:", err);
+                return { a: [], m: [], d: [] };
+            }
+        }
+
+        function generateQrCodes() {
+            try {
+                const grid = document.getElementById('qr-codes-grid');
+                if (!grid) return;
+                grid.innerHTML = '';
+
+                const baseUri = window.location.origin + window.location.pathname;
+                
+                // Compile delta on the fly to embed directly inside generated QR URL! [1]
+                const delta = compileMenuDelta();
+                const deltaStr = encodeDelta(delta);
+                const hasModifications = delta.a.length > 0 || delta.m.length > 0 || delta.d.length > 0;
+
+                for (let i = 1; i <= 10; i++) {
+                    const targetLink = hasModifications && deltaStr 
+                        ? `${baseUri}?table=${i}&delta=${encodeURIComponent(deltaStr)}`
+                        : `${baseUri}?table=${i}`;
+                    
+                    const qrImageUri = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(targetLink)}`;
+
+                    grid.innerHTML += `
+                        <div class="bg-dark-card border border-gold/10 hover:border-gold/30 rounded-2xl p-6 flex flex-col items-center justify-between text-center space-y-4 transition-all shadow-md">
+                            <div>
+                                <span class="text-xs text-gold font-bold uppercase tracking-widest">AMSHI CAFE</span>
+                                <h4 class="font-serif text-lg font-bold text-white mt-1">Table ${i}</h4>
+                            </div>
+                            
+                            <div class="bg-white p-3 rounded-xl border border-gold/15 shadow-inner">
+                                <img src="${qrImageUri}" alt="Table ${i} QR" class="w-40 h-40">
+                            </div>
+                            
+                            <div class="w-full space-y-2">
+                                <button onclick="copyToClipboard('${targetLink}')" class="w-full bg-dark-accent border border-gray-700 hover:border-gold text-gray-300 hover:text-gold text-xs font-semibold py-2 px-4 rounded-lg transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-regular fa-copy"></i> Copy Table Link
+                                </button>
+                                <a href="${targetLink}" target="_blank" class="w-full bg-gold hover:bg-gold-dark text-dark-bg text-xs font-bold py-2 px-4 rounded-lg transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-square-arrow-up-right"></i> Open Customer View
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                console.error("QR Code grid rendering stopped:", err);
+            }
+        }
+
+        function promptAdminLogin() {
+            const pass = prompt("Enter Password to Access Control Panel:");
+            if (pass === "amshi123") {
+                const lockBtn = document.getElementById('admin-lock-btn');
+                if (lockBtn) lockBtn.classList.add('hidden');
+                
+                const pnlBtn = document.getElementById('admin-panel-btn');
+                if (pnlBtn) pnlBtn.classList.remove('hidden');
+                showToast("Admin authenticated", true);
+            } else if (pass !== null) {
+                showToast("Invalid Credentials", false);
+            }
+        }
+
+        function adminLogout() {
+            if (confirm("Are you sure you want to exit the admin console?")) {
+                const pnlBtn = document.getElementById('admin-panel-btn');
+                if (pnlBtn) pnlBtn.classList.add('hidden');
+                
+                const lockBtn = document.getElementById('admin-lock-btn');
+                if (lockBtn) lockBtn.classList.remove('hidden');
+                
+                if (isAdminView) {
+                    toggleAdminView();
+                }
+                showToast("Logged out successfully");
+            }
+        }
+
+        function renderCategoryTabs() {
+            try {
+                const categories = ['Starters', 'Indian Main Course', 'Biryani', 'Pizza', 'Burgers', 'Momos', 'Noodles', 'Fried Rice', 'Sandwich', 'Desserts', 'Drinks'];
+                const container = document.getElementById('category-tabs');
+                if (!container) return;
+                container.innerHTML = '';
+                
+                categories.forEach(cat => {
+                    container.innerHTML += `
+                        <button onclick="selectCategory('${cat}')" class="category-tab flex-shrink-0 border border-gold/20 hover:border-gold text-gray-300 hover:text-gold px-5 py-2 rounded-full text-xs tracking-wider uppercase transition-all duration-300">
+                            ${cat}
+                        </button>
+                    `;
+                });
+            } catch (err) {
+                console.error("Category tab loading failed:", err);
+            }
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            const allTabs = document.querySelectorAll('.category-tab');
+            allTabs.forEach(tab => {
+                if (tab.innerText.trim().toLowerCase() === cat.toLowerCase() || (cat === 'All' && tab.innerText.trim().toLowerCase() === 'all items')) {
+                    tab.classList.add('bg-gold', 'text-dark-bg', 'font-semibold');
+                    tab.classList.remove('border', 'border-gold/20', 'text-gray-300');
+                } else {
+                    tab.classList.remove('bg-gold', 'text-dark-bg', 'font-semibold');
+                    tab.classList.add('border', 'border-gold/20', 'text-gray-300');
+                }
+            });
+            filterProducts();
+        }
+
+        function filterProducts() {
+            try {
+                const searchQuery = document.getElementById('search-input').value.toLowerCase();
+                const grid = document.getElementById('products-grid');
+                const emptyState = document.getElementById('empty-search');
+                if (!grid || !emptyState) return;
+                
+                let filtered = products.filter(p => {
+                    if (!p) return false;
+                    const matchesCategory = (selectedCategory === 'All' || p.category === selectedCategory);
+                    const matchesSearch = p.name.toLowerCase().includes(searchQuery) || 
+                                          p.desc.toLowerCase().includes(searchQuery) || 
+                                          p.category.toLowerCase().includes(searchQuery);
+                    return matchesCategory && matchesSearch;
+                });
+
+                if (filtered.length === 0) {
+                    grid.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                } else {
+                    grid.classList.remove('hidden');
+                    emptyState.classList.add('hidden');
+                    renderCustomerProducts(filtered);
+                }
+            } catch (err) {
+                console.error("Searching/Filtering process hit error:", err);
+            }
+        }
+
+        function renderCustomerProducts(productsList = products) {
+            try {
+                const grid = document.getElementById('products-grid');
+                if (!grid) return;
+                grid.innerHTML = '';
+
+                let listToRender = productsList;
+                if (productsList === products && selectedCategory !== 'All') {
+                    listToRender = products.filter(p => p && p.category === selectedCategory);
+                }
+
+                listToRender.forEach(p => {
+                    if (!p) return;
+                    const cartItem = cart.find(item => item && String(item.id) === String(p.id));
+                    const qty = cartItem ? cartItem.quantity : 0;
+                    
+                    const badgeMarkup = p.type === 'veg' 
+                        ? `<div class="flex items-center gap-1.5 border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 rounded text-[10px] text-emerald-400 font-bold uppercase tracking-wider">
+                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Veg
+                           </div>`
+                        : `<div class="flex items-center gap-1.5 border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 rounded text-[10px] text-red-400 font-bold uppercase tracking-wider">
+                             <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Non-Veg
+                       </div>`;
+
+                    const actionButtonMarkup = qty > 0 
+                        ? `<div class="flex items-center bg-gold rounded-xl p-1 text-dark-bg font-bold shadow-md animate-scale">
+                             <button onclick="updateCartQuantity('${p.id}', -1)" class="w-8 h-8 flex items-center justify-center hover:bg-gold-dark/20 rounded-lg transition-all"><i class="fa-solid fa-minus"></i></button>
+                             <span class="w-8 text-center text-sm">${qty}</span>
+                             <button onclick="updateCartQuantity('${p.id}', 1)" class="w-8 h-8 flex items-center justify-center hover:bg-gold-dark/20 rounded-lg transition-all"><i class="fa-solid fa-plus"></i></button>
+                           </div>`
+                        : `<button onclick="addToCart('${p.id}')" class="w-full bg-dark-accent border border-gold/30 hover:border-gold hover:bg-gold hover:text-dark-bg text-gold font-bold py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 shadow-md">
+                             <i class="fa-solid fa-plus"></i> Add to Cart
+                           </button>`;
+
+                    grid.innerHTML += `
+                        <div class="fade-in bg-dark-card border border-gold/10 hover:border-gold/25 rounded-2xl overflow-hidden group transition-all duration-300 flex flex-col justify-between shadow-lg hover:shadow-gold/5">
+                            <div class="relative overflow-hidden h-48 md:h-56 bg-dark-accent">
+                                <img src="${p.img || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=80'}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-90 group-hover:opacity-100" loading="lazy">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-card via-transparent to-transparent"></div>
+                                <div class="absolute top-4 right-4">${badgeMarkup}</div>
+                            </div>
+                            
+                            <div class="p-5 flex-grow flex flex-col justify-between gap-4">
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-start gap-2">
+                                        <h3 class="font-serif text-lg font-bold text-white group-hover:text-gold transition-colors">${p.name}</h3>
+                                        <span class="font-bold text-gold text-lg">₹${p.price}</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400 leading-relaxed line-clamp-2">${p.desc}</p>
+                                </div>
+                                <div class="pt-2">${actionButtonMarkup}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) {
+                console.error("Main customers grid render failed:", err);
+            }
+        }
+
+        function addToCart(productId) {
+            try {
+                // Safe string comparison check
+                const prod = products.find(p => p && String(p.id) === String(productId));
+                if (!prod) {
+                    showToast("Dish not found", false);
+                    return;
+                }
+
+                const existing = cart.find(item => item && String(item.id) === String(productId));
+                if (existing) {
+                    existing.quantity += 1;
+                } else {
+                    cart.push({ ...prod, quantity: 1 });
+                }
+                
+                showToast(`Added ${prod.name} to basket`);
+                updateCartUI();
+                renderCustomerProducts();
+            } catch (err) {
+                console.error("Critical error adding to selection basket:", err);
+            }
+        }
+
+        function updateCartQuantity(productId, change) {
+            try {
+                const item = cart.find(item => item && String(item.id) === String(productId));
+                if (!item) return;
+
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i && String(i.id) !== String(productId));
+                    showToast(`Item removed`);
+                }
+                
+                updateCartUI();
+                renderCustomerProducts();
+            } catch (err) {
+                console.error("Cart quantity update process failure:", err);
+            }
+        }
+
+        function updateCartUI() {
+            try {
+                const cartItemsContainer = document.getElementById('cart-items-container');
+                const cartBadgeCount = document.getElementById('cart-badge-count');
+                const cartFloatTotal = document.getElementById('cart-float-total');
+                const cartBaseTotal = document.getElementById('cart-base-total');
+                const cartGrandTotal = document.getElementById('cart-grand-total');
+                const floatingCart = document.getElementById('floating-cart');
+
+                if (!cartItemsContainer || !floatingCart) return;
+
+                if (cart.length === 0) {
+                    floatingCart.classList.add('scale-0');
+                    floatingCart.classList.remove('scale-100');
+                    
+                    cartItemsContainer.innerHTML = `
+                        <div class="flex flex-col items-center justify-center py-20 text-center space-y-4">
+                            <i class="fa-solid fa-basket-shopping text-gold/20 text-6xl"></i>
+                            <p class="text-gray-400 text-sm font-medium">Your basket is empty</p>
+                        </div>
+                    `;
+                    
+                    if (cartBadgeCount) cartBadgeCount.innerText = '0';
+                    if (cartFloatTotal) cartFloatTotal.innerText = '₹0';
+                    if (cartBaseTotal) cartBaseTotal.innerText = '₹0';
+                    if (cartGrandTotal) cartGrandTotal.innerText = '₹0';
+                    return;
+                }
+
+                floatingCart.classList.remove('scale-0');
+                floatingCart.classList.add('scale-100');
+
+                cartItemsContainer.innerHTML = '';
+                let total = 0;
+                let totalItems = 0;
+
+                cart.forEach(item => {
+                    if (!item) return;
+                    total += item.price * item.quantity;
+                    totalItems += item.quantity;
+
+                    cartItemsContainer.innerHTML += `
+                        <div class="flex gap-4 bg-dark-accent/50 p-3 rounded-xl border border-gray-800 hover:border-gold/10 transition-all">
+                            <img src="${item.img || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=80'}" alt="${item.name}" class="w-16 h-16 object-cover rounded-lg bg-dark-accent">
+                            <div class="flex-grow flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-start gap-1">
+                                        <h4 class="text-xs font-semibold text-white line-clamp-1">${item.name}</h4>
+                                        <span class="text-xs font-bold text-gold">₹${item.price * item.quantity}</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between mt-2">
+                                    <span class="text-[10px] uppercase text-gray-500 tracking-wider">Quantity</span>
+                                    <div class="flex items-center bg-dark-accent border border-gray-700 rounded-lg p-0.5 text-white">
+                                        <button onclick="updateCartQuantity('${item.id}', -1)" class="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-xs transition-all"><i class="fa-solid fa-minus text-gray-400"></i></button>
+                                        <span class="w-6 text-center text-xs font-bold">${item.quantity}</span>
+                                        <button onclick="updateCartQuantity('${item.id}', 1)" class="w-6 h-6 flex items-center justify-center hover:bg-white/5 rounded text-xs transition-all"><i class="fa-solid fa-plus text-gray-400"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                if (cartBadgeCount) cartBadgeCount.innerText = totalItems;
+                if (cartFloatTotal) cartFloatTotal.innerText = `₹${total}`;
+                if (cartBaseTotal) cartBaseTotal.innerText = `₹${total}`;
+                if (cartGrandTotal) cartGrandTotal.innerText = `₹${total}`;
+            } catch (err) {
+                console.error("Cart DOM layout mapping failed:", err);
+            }
+        }
+
+        function toggleCartDrawer(open) {
+            const overlay = document.getElementById('cart-drawer-overlay');
+            const drawer = document.getElementById('cart-drawer');
+            if (!overlay || !drawer) return;
+
+            if (open) {
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                drawer.classList.remove('translate-x-full');
+            } else {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                drawer.classList.add('translate-x-full');
+            }
+        }
+
+        function sendOrderViaWhatsApp() {
+            try {
+                if (cart.length === 0) return;
+
+                let orderText = `🍽️ *NEW ORDER*\n\n`;
+                
+                if (currentTable) {
+                    orderText += `*Table Number:* ${currentTable}\n\n`;
+                } else {
+                    orderText += `*Table Number:* Not Specified (Takeaway)\n\n`;
+                }
+
+                orderText += `*Items:*\n`;
+                let totalAmount = 0;
+
+                cart.forEach(item => {
+                    if (!item) return;
+                    const subTotal = item.price * item.quantity;
+                    totalAmount += subTotal;
+                    orderText += `${item.name} x${item.quantity} = ₹${subTotal}\n`;
+                });
+
+                orderText += `\n----------------\n\n`;
+                orderText += `*Total Amount:* ₹${totalAmount}\n\n`;
+                orderText += `Please prepare my order.`;
+
+                const encodedText = encodeURIComponent(orderText);
+                const whatsappUrl = `https://wa.me/916299386787?text=${encodedText}`;
+                
+                window.open(whatsappUrl, '_blank');
+            } catch (err) {
+                console.error("WhatsApp formatting fail:", err);
+            }
+        }
+
+        function toggleAdminView() {
+            isAdminView = !isAdminView;
+            
+            const customerView = document.getElementById('customer-view');
+            const adminView = document.getElementById('admin-view');
+            const floatingCart = document.getElementById('floating-cart');
+
+            if (isAdminView) {
+                if (customerView) customerView.classList.add('hidden');
+                if (adminView) adminView.classList.remove('hidden');
+                if (floatingCart) floatingCart.classList.add('scale-0');
+                renderAdminProducts();
+            } else {
+                if (customerView) customerView.classList.remove('hidden');
+                if (adminView) adminView.classList.add('hidden');
+                if (floatingCart && cart.length > 0) {
+                    floatingCart.classList.remove('scale-0');
+                }
+                renderCustomerProducts();
+            }
+        }
+
+        function switchAdminTab(tabName) {
+            currentAdminTab = tabName;
+            const menuTab = document.getElementById('admin-menu-tab');
+            const qrTab = document.getElementById('admin-qr-tab');
+            const btnMenu = document.getElementById('btn-admin-menu');
+            const btnQr = document.getElementById('btn-admin-qr');
+
+            if (!menuTab || !qrTab || !btnMenu || !btnQr) return;
+
+            if (tabName === 'menu') {
+                menuTab.classList.remove('hidden');
+                qrTab.classList.add('hidden');
+                btnMenu.className = "admin-tab active border-b-2 border-gold text-gold font-semibold px-6 py-3 text-sm tracking-wide";
+                btnQr.className = "admin-tab border-b-2 border-transparent text-gray-400 hover:text-white px-6 py-3 text-sm tracking-wide transition-all";
+                renderAdminProducts();
+            } else {
+                menuTab.classList.add('hidden');
+                qrTab.classList.remove('hidden');
+                btnQr.className = "admin-tab active border-b-2 border-gold text-gold font-semibold px-6 py-3 text-sm tracking-wide";
+                btnMenu.className = "admin-tab border-b-2 border-transparent text-gray-400 hover:text-white px-6 py-3 text-sm tracking-wide transition-all";
+                generateQrCodes(); 
+            }
+        }
+
+        function renderAdminProducts() {
+            try {
+                const tbody = document.getElementById('admin-table-body');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+
+                products.forEach(p => {
+                    if (!p) return;
+                    const badgeClass = p.type === 'veg' 
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' 
+                        : 'border-red-500/30 bg-red-500/10 text-red-400';
+
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-dark-accent/40 transition-colors">
+                            <td class="p-4 flex items-center gap-3">
+                                <img src="${p.img || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop&q=80'}" alt="${p.name}" class="w-12 h-12 object-cover rounded-lg bg-dark-accent">
+                                <div>
+                                    <h4 class="font-semibold text-white">${p.name}</h4>
+                                    <p class="text-xs text-gray-500 line-clamp-1 max-w-[280px]">${p.desc}</p>
+                                </div>
+                            </td>
+                            <td class="p-4 text-xs font-semibold text-gray-400">${p.category}</td>
+                            <td class="p-4">
+                                <span class="inline-block border px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${badgeClass}">
+                                    ${p.type}
+                                </span>
+                            </td>
+                            <td class="p-4 font-bold text-white text-right">₹${p.price}</td>
+                            <td class="p-4 text-center">
+                                <div class="flex items-center justify-center gap-2">
+                                    <button onclick="openProductModal('${p.id}')" class="p-2 text-gold hover:bg-gold/10 rounded-lg transition-all" title="Edit Price & Details">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                    <button onclick="deleteProduct('${p.id}')" class="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-all" title="Delete">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                console.error("Admin products table failed to map:", err);
+            }
+        }
+
+        function deleteProduct(productId) {
+            if (confirm("Are you sure you want to remove this dish?")) {
+                products = products.filter(p => p && String(p.id) !== String(productId));
+                localStorage.setItem('amshi_cafe_products', JSON.stringify(products));
+                renderAdminProducts();
+                generateQrCodes(); // Regenerate QR code immediately
+                showToast("Product deleted successfully", true);
+            }
+        }
+
+        function openProductModal(productId = null) {
+            const modalOverlay = document.getElementById('product-modal-overlay');
+            const form = document.getElementById('product-form');
+            const title = document.getElementById('modal-title');
+            
+            if (!modalOverlay || !form || !title) return;
+            form.reset();
+
+            if (productId) {
+                title.innerText = "Edit Price & Details";
+                const p = products.find(prod => prod && String(prod.id) === String(productId));
+                if (p) {
+                    document.getElementById('form-product-id').value = p.id;
+                    document.getElementById('form-product-name').value = p.name;
+                    document.getElementById('form-product-category').value = p.category;
+                    document.getElementById('form-product-price').value = p.price;
+                    document.getElementById('form-product-type').value = p.type;
+                    document.getElementById('form-product-img').value = p.img;
+                    document.getElementById('form-product-desc').value = p.desc;
+                }
+            } else {
+                title.innerText = "Add Gourmet Dish";
+                document.getElementById('form-product-id').value = '';
+            }
+
+            modalOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            const pModal = document.getElementById('product-modal');
+            if (pModal) pModal.classList.remove('scale-95');
+        }
+
+        function closeProductModal() {
+            const modalOverlay = document.getElementById('product-modal-overlay');
+            const pModal = document.getElementById('product-modal');
+            if (modalOverlay) modalOverlay.classList.add('opacity-0', 'pointer-events-none');
+            if (pModal) pModal.classList.add('scale-95');
+        }
+
+        function handleProductFormSubmit(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('form-product-id').value;
+            const name = document.getElementById('form-product-name').value;
+            const category = document.getElementById('form-product-category').value;
+            const price = parseInt(document.getElementById('form-product-price').value) || 0;
+            const type = document.getElementById('form-product-type').value;
+            const img = document.getElementById('form-product-img').value;
+            const desc = document.getElementById('form-product-desc').value;
+
+            if (id) {
+                const index = products.findIndex(p => p && String(p.id) === String(id));
+                if (index !== -1) {
+                    products[index] = { id, name, category, price, type, img, desc };
+                    showToast("Dish modified successfully", true);
+                }
+            } else {
+                const newId = Date.now().toString();
+                products.unshift({ id: newId, name, category, price, type, img, desc });
+                showToast("Dish added successfully", true);
+            }
+
+            localStorage.setItem('amshi_cafe_products', JSON.stringify(products));
+            closeProductModal();
+            renderAdminProducts();
+            generateQrCodes(); // Regenerate QR code immediately
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("URL copied successfully", true);
+            }).catch(err => {
+                showToast("Failed to copy link", false);
+            });
+        }
+    </script>
+</body>
+</html>
